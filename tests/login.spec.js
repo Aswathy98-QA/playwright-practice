@@ -37,3 +37,29 @@ test('Invalid user and password  login page', async ({ page }) => {
   await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
 
 })
+test("empty username shows required error", async ({ page }) => {
+  await page.goto("https://www.saucedemo.com/");
+  await page.getByPlaceholder("Password").fill("secret_sauce");
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page.getByText(/Username is required/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+});
+
+test("locked out user cannot login", async ({ page }) => {
+  await page.goto("https://www.saucedemo.com/");
+  await page.getByPlaceholder("Username").fill("locked_out_user");
+  await page.getByPlaceholder("Password").fill("secret_sauce");
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page.getByText(/Sorry, this user has been locked out/)).toBeVisible();
+});
+
+test("logout returns to login page", async ({ page }) => {
+  await page.goto("https://www.saucedemo.com/");
+  await page.getByPlaceholder("Username").fill("standard_user");
+  await page.getByPlaceholder("Password").fill("secret_sauce");
+  await page.getByRole("button", { name: "Login" }).click();
+  await expect(page.getByText("Products")).toBeVisible();
+  await page.locator("#react-burger-menu-btn").click();
+  await page.locator("#logout_sidebar_link").click();
+  await expect(page.getByRole("button", { name: "Login" })).toBeVisible();
+});
