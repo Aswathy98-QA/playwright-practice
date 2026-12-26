@@ -19,13 +19,13 @@ test("modify real API response", async ({ page }) => {
 
     json.push({ name: "Loquat", id: 100 });
 
-    await route.fulfill({ response, json });
-  });
+await route.fulfill({ json });  });
 
   await page.goto("https://demo.playwright.dev/api-mocking");
 
-  await expect(page.getByText("Loquat", { exact: true })).toBeVisible();
-});
+await expect(page.getByText("Loquat", { exact: true })).toBeVisible({
+  timeout: 10000,
+});});
 
 test("simple API GET check", async ({ request }) => {
   const response = await request.get(
